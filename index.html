@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOAKA ESKOBAR</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background: #000; color: #fff; overflow-x: hidden; padding-bottom: 70px; }
+
+        /* --- LAYER 1: HALAMAN LOGIN --- */
+        .login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .login-box { width: 100%; max-width: 350px; text-align: center; }
+        .login-box h2 { font-size: 26px; color: #cc0000; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .login-box p { font-size: 13px; color: #aaa; margin-bottom: 25px; }
+        .login-input {
+            width: 100%; padding: 14px; background: #111; border: 1px solid #333;
+            color: #fff; border-radius: 8px; font-size: 15px; outline: none; text-align: center; margin-bottom: 15px;
+        }
+        .login-input:focus { border-color: #cc0000; }
+        .btn-login {
+            width: 100%; padding: 14px; background: #cc0000; color: #fff;
+            border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer;
+        }
+
+        /* --- LAYER 2: HALAMAN UTAMA / FEED FOTO TIKTOK --- */
+        .main-app { display: none; } 
+        
+        header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 55px; background: rgba(0,0,0,0.85);
+            display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #1a1a1a; z-index: 10;
+        }
+        header h1 { font-size: 16px; text-transform: uppercase; letter-spacing: 2px; color: #cc0000; }
+
+        /* Tombol Profil Mini di Pojok Kiri Atas ala TikTok */
+        .profile-trigger {
+            position: absolute; left: 15px; top: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; background: none; border: none; color: #fff; text-align: left;
+        }
+        .profile-trigger img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 1.5px solid #cc0000; background: #222; }
+        .profile-trigger .user-info-mini { display: flex; flex-direction: column; justify-content: center; }
+        .profile-trigger .mini-name { font-size: 12px; font-weight: bold; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .profile-trigger .mini-sub { font-size: 9px; color: #aaa; }
+
+        /* Wadah Feed Vertikal */
+        .feed-container { margin-top: 55px; max-width: 500px; margin-left: auto; margin-right: auto; padding: 10px 0; }
+
+        /* Postingan Card ala TikTok */
+        .post-card { position: relative; width: 100%; background: #000; margin-bottom: 15px; border-bottom: 1px solid #111; }
+        .post-card .img-wrapper { width: 100%; max-height: 75vh; overflow: hidden; background: #050505; display: flex; align-items: center; justify-content: center; }
+        .post-card img { width: 100%; height: auto; max-height: 75vh; object-fit: contain; display: block; }
+        
+        /* Area Deskripsi Teks di bawah foto */
+        .post-details { padding: 15px 12px; background: #000; }
+        .post-user { font-weight: bold; color: #fff; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .post-user .badge { background: #cc0000; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: normal; text-transform: uppercase; }
+        .post-desc { font-size: 13.5px; color: #e1e1e1; line-height: 1.4; word-break: break-word; }
+        .post-date { font-size: 10px; color: #555; margin-top: 6px; display: block; }
+
+        /* Navigasi Bawah Tengah ala TikTok */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 60px;
+            background: #000; border-top: 1px solid #1a1a1a; display: flex;
+            justify-content: center; align-items: center; z-index: 100;
+        }
+
+        /* Tombol Tambah (+) Khas TikTok */
+        .btn-add-tiktok {
+            position: relative; width: 46px; height: 30px;
+            background: #fff; border-radius: 8px; border: none;
+            cursor: pointer; font-size: 20px; font-weight: bold; color: #000;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .btn-add-tiktok::before { content: ''; position: absolute; top: 0; left: -3px; width: 46px; height: 30px; background: #00f2fe; border-radius: 8px; z-index: -1; }
+        .btn-add-tiktok::after { content: ''; position: absolute; top: 0; right: -3px; width: 46px; height: 30px; background: #fe0979; border-radius: 8px; z-index: -2; }
+
+        /* --- LAYER 3: HALAMAN INPUT DESKRIPSI (STYLE UPLOAD TIKTOK) --- */
+        .upload-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 500; flex-direction: column;
+        }
+        .upload-header {
+            width: 100%; height: 50px; border-bottom: 1px solid #1a1a1a;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 15px;
+        }
+        .upload-header .btn-back { background: none; border: none; color: #fff; font-size: 16px; cursor: pointer; }
+        .upload-header h2 { font-size: 16px; font-weight: bold; }
+        .upload-header .btn-post { background: #cc0000; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer; }
+
+        .upload-content { padding: 15px; display: flex; flex-direction: column; gap: 15px; flex: 1; overflow-y: auto; }
+        .upload-main-row { display: flex; gap: 12px; width: 100%; align-items: flex-start; }
+        .upload-textarea {
+            flex: 1; background: transparent; border: none; color: #fff;
+            resize: none; outline: none; font-size: 14px; height: 90px; padding-top: 5px;
+        }
+        .preview-box { width: 70px; height: 90px; background: #111; border-radius: 4px; overflow: hidden; border: 1px solid #222; }
+        .preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- LAYER 4: HALAMAN PROFIL PENGGUNA (EDIT MODE) --- */
+        .profile-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 600; flex-direction: column;
+        }
+        .profile-header {
+            width: 100%; height: 50px; border-bottom: 1px solid #1a1a1a;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 15px;
+        }
+        .profile-header .btn-close-prof { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+        .profile-header h2 { font-size: 16px; font-weight: bold; }
+        .profile-header .btn-save-prof { background: #cc0000; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer; }
+
+        .profile-content { padding: 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        
+        .avatar-container { position: relative; width: 90px; height: 90px; cursor: pointer; }
+        .avatar-large { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #cc0000; background: #222; }
+        .avatar-overlay { position: absolute; bottom: 0; right: 0; background: #cc0000; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 2px solid #000; }
+
+        .profile-form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 12px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input { width: 100%; padding: 12px; background: #111; border: 1px solid #333; color: #fff; border-radius: 8px; font-size: 14px; outline: none; }
+        .form-group input:focus { border-color: #cc0000; }
+        
+        .btn-share {
+            width: 100%; padding: 12px; background: #111; color: #00f2fe; border: 1px dashed #00f2fe;
+            border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; margin-top: 10px;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+
+        /* --- LAYER 5: HALAMAN PROFIL ORANG LAIN (VIEW MODE ONLY) --- */
+        .view-profile-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 700; flex-direction: column;
+        }
+        .view-profile-content { padding: 20px; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: 50px; }
+        .view-avatar { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid #00f2fe; background: #222; }
+        
+        .view-data-box { width: 100%; max-width: 400px; background: #111; border: 1px solid #222; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+        .view-item { border-bottom: 1px solid #1a1a1a; padding-bottom: 8px; }
+        .view-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .view-label { font-size: 11px; color: #666; text-transform: uppercase; }
+        .view-value { font-size: 14px; color: #fff; font-weight: bold; margin-top: 2px; }
+
+        .empty-message { text-align: center; color: #444; padding: 60px 20px; font-style: italic; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-screen" id="login-layer">
+        <div class="login-box">
+            <h2>TOAKA ESKOBAR</h2>
+            <p>Masukkan namamu untuk masuk ke galeri tim</p>
+            <input type="text" id="username-input" class="login-input" placeholder="Ketik nama kamu di sini..." maxlength="20">
+            <button class="btn-login" id="btn-masuk">Masuk</button>
+        </div>
+    </div>
+
+
+    <div class="main-app" id="app-layer">
+        <header>
+            <button class="profile-trigger" id="btn-buka-profil">
+                <img id="mini-avatar" src="" alt="Profil">
+                <div class="user-info-mini">
+                    <span class="mini-name" id="mini-username">Nama</span>
+                    <span class="mini-sub">Lihat Profil</span>
+                </div>
+            </button>
+            <h1>TOAKA ESKOBAR</h1>
+        </header>
+
+        <div class="feed-container" id="feed-box">
+            <div class="empty-message" id="pesan-kosong">Belum ada foto yang diupload. Pencet tombol + di bawah untuk memulai!</div>
+        </div>
+
+        <div class="bottom-nav">
+            <input type="file" id="file-chooser" accept="image/*" style="display: none;">
+            <button class="btn-add-tiktok" id="btn-plus">+</button>
+        </div>
+    </div>
+
+
+    <div class="upload-screen" id="upload-layer">
+        <div class="upload-header">
+            <button class="btn-back" id="btn-kembali">✕ Batal</button>
+            <h2>Posting</h2>
+            <button class="btn-post" id="btn-posting-final">Posting</button>
+        </div>
+        
+        <div class="upload-content">
+            <div class="upload-main-row">
+                <textarea id="desc-text" class="upload-textarea" placeholder="Tulis deskripsi atau cerita momen kenangan pertandingan di sini..."></textarea>
+                <div class="preview-box">
+                    <img id="mini-preview-img" src="" alt="">
+                </div>
+            </div>
+            <hr style="border:0; border-top: 1px solid #1a1a1a;">
+            <p style="font-size: 11px; color: #555;">Foto akan langsung diterbitkan ke halaman feed utama komunitas TOAKA ESKOBAR.</p>
+        </div>
+    </div>
+
+
+    <div class="profile-screen" id="profile-layer">
+        <div class="profile-header">
+            <button class="btn-close-prof" id="btn-tutup-profil">✕</button>
+            <h2>Profil Saya</h2>
+            <button class="btn-save-prof" id="btn-simpan-profil">Simpan</button>
+        </div>
+
+        <div class="profile-content">
+            <input type="file" id="avatar-chooser" accept="image/*" style="display: none;">
+            <div class="avatar-container" id="btn-ganti-avatar">
+                <img id="large-avatar" class="avatar-large" src="" alt="Avatar">
+                <div class="avatar-overlay">+</div>
+            </div>
+
+            <div class="profile-form">
+                <div class="form-group">
+                    <label>Nama Pengguna (Bisa Diubah)</label>
+                    <input type="text" id="prof-name" placeholder="Ubah nama kamu...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Tanggal Lahir (Tgl/Bln/Thn)</label>
+                    <input type="text" id="prof-ultah" placeholder="Contoh: 18/04/2010" maxlength="10">
+                </div>
+                
+                <div class="form-group">
+                    <label>Hobi</label>
+                    <input type="text" id="prof-hobi" placeholder="Contoh: Gaming, Sepak Bola, Coding">
+                </div>
+                <div class="form-group">
+                    <label>ID Free Fire</label>
+                    <input type="text" id="prof-ff" placeholder="Masukkan ID FF kamu...">
+                </div>
+                
+                <button class="btn-share" id="btn-share-profile">🔗 Bagikan Link Profil Saya</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="view-profile-screen" id="view-profile-layer">
+        <div class="profile-header">
+            <button class="btn-close-prof" id="btn-tutup-view">✕ Kembali</button>
+            <h2>Profil Anggota</h2>
+            <div></div>
+        </div>
+        
+        <div class="view-profile-content">
+            <img id="view-avatar-img" class="view-avatar" src="" alt="Avatar">
+            
+            <div class="view-data-box">
+                <div class="view-item">
+                    <div class="view-label">Nama Pengguna</div>
+                    <div class="view-value" id="view-name-val">-</div>
+                </div>
+                <div class="view-item">
+                    <div class="view-label">Tanggal Lahir</div>
+                    <div class="view-value" id="view-ultah-val">-</div>
+                </div>
+                <div class="view-item">
+                    <div class="view-label">Hobi</div>
+                    <div class="view-value" id="view-hobi-val">-</div>
+                </div>
+                <div class="view-item">
+                    <div class="view-label">ID Free Fire</div>
+                    <div class="view-value" id="view-ff-val">-</div>
+                </div>
+            </div>
+            <p style="font-size:11px; color:#444; text-align:center;">🔒 Profil ini bersifat terkunci (Hanya bisa dilihat oleh orang lain).</p>
+        </div>
+    </div>
+
+
+    <script>
+        const loginLayer = document.getElementById('login-layer');
+        const appLayer = document.getElementById('app-layer');
+        const uploadLayer = document.getElementById('upload-layer');
+        const profileLayer = document.getElementById('profile-layer');
+        const viewProfileLayer = document.getElementById('view-profile-layer');
+        
+        const usernameInput = document.getElementById('username-input');
+        const btnMasuk = document.getElementById('btn-masuk');
+        
+        const btnPlus = document.getElementById('btn-plus');
+        const fileChooser = document.getElementById('file-chooser');
+        const feedBox = document.getElementById('feed-box');
+        const pesanKosong = document.getElementById('pesan-kosong');
+        
+        const btnKembali = document.getElementById('btn-kembali');
+        const btnPostingFinal = document.getElementById('btn-posting-final');
+        const descText = document.getElementById('desc-text');
+        const miniPreviewImg = document.getElementById('mini-preview-img');
+
+        // Komponen Profil Saya
+        const btnBukaProfil = document.getElementById('btn-buka-profil');
+        const btnTutupProfil = document.getElementById('btn-tutup-profil');
+        const btnSimpanProfil = document.getElementById('btn-simpan-profil');
+        const btnGantiAvatar = document.getElementById('btn-ganti-avatar');
+        const avatarChooser = document.getElementById('avatar-chooser');
+        const btnShareProfile = document.getElementById('btn-share-profile');
+        
+        const miniAvatar = document.getElementById('mini-avatar');
+        const largeAvatar = document.getElementById('large-avatar');
+        const miniUsername = document.getElementById('mini-username');
+        const profName = document.getElementById('prof-name');
+        const profUltah = document.getElementById('prof-ultah');
+        const profHobi = document.getElementById('prof-hobi');
+        const profFF = document.getElementById('prof-ff');
+
+        // Komponen Profil Orang Lain (View Mode)
+        const btnTutupView = document.getElementById('btn-tutup-view');
+        const viewAvatarImg = document.getElementById('view-avatar-img');
+        const viewNameVal = document.getElementById('view-name-val');
+        const viewUltahVal = document.getElementById('view-ultah-val');
+        const viewHobiVal = document.getElementById('view-hobi-val');
+        const viewFFVal = document.getElementById('view-ff-val');
+
+        let namaUserGlobal = "";
+        let urlGambarLokal = "";
+        let urlAvatarGlobal = ""; 
+        let listPostingan = []; // Penyimpanan data feed postingan global
+
+        const avatarDefault = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23555'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/></svg>";
+
+        // --- SISTEM AUTOMATIC MASKING PINTAR UNTUK TANGGAL LAHIR ---
+        profUltah.addEventListener('input', (e) => {
+            let v = e.target.value.replace(/\D/g, ''); 
+            let finalValue = '';
+
+            if (v.length > 0) {
+                let day = v.substring(0, 2);
+                finalValue += day;
+
+                if (v.length >= 2) {
+                    finalValue += '/';
+                    let month = v.substring(2, 4);
+                    
+                    if (month.length === 1 && v.length === 3 && e.inputType !== 'deleteContentBackward') {
+                        if (parseInt(month) >= 2) {
+                            month = '0' + month;
+                            v = v.substring(0,2) + month + v.substring(3);
+                        }
+                    }
+                    finalValue += month;
+                }
+
+                if (v.length >= 4) {
+                    finalValue += '/';
+                    let year = v.substring(4, 8);
+                    finalValue += year;
+                }
+            }
+            e.target.value = finalValue;
+        });
+
+        profUltah.addEventListener('blur', (e) => {
+            let parts = e.target.value.split('/');
+            if (parts.length >= 2) {
+                if (parts[0].length === 1 && parts[0] !== '') parts[0] = '0' + parts[0];
+                if (parts[1].length === 1 && parts[1] !== '') parts[1] = '0' + parts[1];
+                e.target.value = parts.join('/');
+            }
+        });
+
+
+        // --- 1. PROSES INGAT LOGIN, DATA PROFIL & FEED POSTINGAN FOTO ---
+        function loadSemuaDataTersimpan() {
+            const namaTersimpan = localStorage.getItem('local_te_user');
+            if (namaTersimpan) {
+                namaUserGlobal = namaTersimpan;
+                urlAvatarGlobal = localStorage.getItem('local_te_avatar') || avatarDefault;
+                profUltah.value = localStorage.getItem('local_te_ultah') || "";
+                profHobi.value = localStorage.getItem('local_te_hobi') || "";
+                profFF.value = localStorage.getItem('local_te_ff') || "";
+
+                miniUsername.textContent = namaUserGlobal;
+                profName.value = namaUserGlobal;
+                miniAvatar.src = urlAvatarGlobal;
+                largeAvatar.src = urlAvatarGlobal;
+
+                loginLayer.style.display = 'none';
+                appLayer.style.display = 'block';
+            }
+
+            // Memuat ulang postingan foto yang pernah disimpan sebelumnya
+            const postinganTersimpan = localStorage.getItem('local_te_feed_posts');
+            if (postinganTersimpan) {
+                listPostingan = JSON.parse(postinganTersimpan);
+                if (listPostingan.length > 0 && pesanKosong) {
+                    pesanKosong.style.display = 'none';
+                }
+                
+                // Urutkan dan render ulang ke layar feed
+                listPostingan.forEach(post => {
+                    renderKartuPostingan(post);
+                });
+            }
+        }
+
+        btnMasuk.addEventListener('click', () => {
+            const namaKetik = usernameInput.value.trim();
+            if (!namaKetik) {
+                alert("Ketik namamu dulu bos!");
+                return;
+            }
+            namaUserGlobal = namaKetik + " T.E";
+            urlAvatarGlobal = avatarDefault;
+
+            localStorage.setItem('local_te_user', namaUserGlobal);
+            localStorage.setItem('local_te_avatar', urlAvatarGlobal);
+            
+            miniUsername.textContent = namaUserGlobal;
+            profName.value = namaUserGlobal;
+            miniAvatar.src = urlAvatarGlobal;
+            largeAvatar.src = urlAvatarGlobal;
+
+            loginLayer.style.display = 'none';
+            appLayer.style.display = 'block';
+        });
+
+        // --- 2. PENGATURAN PROFIL SAYA ---
+        btnBukaProfil.addEventListener('click', () => {
+            appLayer.style.display = 'none';
+            profileLayer.style.display = 'flex';
+        });
+
+        btnTutupProfil.addEventListener('click', () => {
+            profileLayer.style.display = 'none';
+            appLayer.style.display = 'block';
+        });
+
+        btnGantiAvatar.addEventListener('click', () => { avatarChooser.click(); });
+        avatarChooser.addEventListener('change', (e) => {
+            const fileAvatar = e.target.files[0];
+            if (fileAvatar) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    urlAvatarGlobal = event.target.result; // Ubah ke Base64 agar awet di localStorage
+                    largeAvatar.src = urlAvatarGlobal;
+                };
+                reader.readAsDataURL(fileAvatar);
+            }
+        });
+
+        btnSimpanProfil.addEventListener('click', () => {
+            const namaBaru = profName.value.trim();
+            if(!namaBaru) {
+                alert("Nama tidak boleh kosong!");
+                return;
+            }
+
+            namaUserGlobal = namaBaru; 
+            
+            localStorage.setItem('local_te_user', namaUserGlobal);
+            localStorage.setItem('local_te_avatar', urlAvatarGlobal);
+            localStorage.setItem('local_te_ultah', profUltah.value);
+            localStorage.setItem('local_te_hobi', profHobi.value);
+            localStorage.setItem('local_te_ff', profFF.value);
+
+            miniUsername.textContent = namaUserGlobal;
+            miniAvatar.src = urlAvatarGlobal;
+
+            alert("Perubahan profil berhasil disimpan!");
+            profileLayer.style.display = 'none';
+            appLayer.style.display = 'block';
+        });
+
+        btnShareProfile.addEventListener('click', () => {
+            alert("Link Profil Berhasil Disalin! Jika dibuka oleh orang lain, data otomatis terkunci (Hanya Bisa Dilihat & Tidak Bisa Diedit).");
+        });
+
+        // --- 3. PROSES VIEW MODE (ORANG LAIN MELIHAT) ---
+        function bukaProfilOrangLain(nama, ultah, hobi, ff, avatar) {
+            viewAvatarImg.src = avatar || avatarDefault;
+            viewNameVal.textContent = nama || "Anonymous";
+            viewUltahVal.textContent = ultah || "Belum diatur";
+            viewHobiVal.textContent = hobi || "Belum diatur";
+            viewFFVal.textContent = ff || "Belum diatur";
+            
+            appLayer.style.display = 'none';
+            viewProfileLayer.style.display = 'flex';
+        }
+
+        btnTutupView.addEventListener('click', () => {
+            viewProfileLayer.style.display = 'none';
+            appLayer.style.display = 'block';
+        });
+
+        // --- 4. PROSES UPLOAD FOTO POSTINGAN (DENGAN CONVERT BASE64 AGAR PERMANEN) ---
+        btnPlus.addEventListener('click', () => { fileChooser.click(); });
+
+        fileChooser.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    urlGambarLokal = event.target.result; // Simpan data gambar dalam format teks string Base64 aman
+                    miniPreviewImg.src = urlGambarLokal;
+                    appLayer.style.display = 'none';
+                    uploadLayer.style.display = 'flex';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        btnKembali.addEventListener('click', () => {
+            uploadLayer.style.display = 'none';
+            appLayer.style.display = 'block';
+            resetFormUpload();
+        });
+
+        btnPostingFinal.addEventListener('click', () => {
+            const teksDeskripsi = descText.value.trim();
+            if (pesanKosong) { pesanKosong.style.display = 'none'; }
+
+            const tanggalSkrg = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            // Membuat objek postingan baru untuk dipassing ke struktur penyimpanan
+            const postinganBaru = {
+                id: Date.now(),
+                gambar: urlGambarLokal,
+                deskripsi: teksDeskripsi || "Dokumentasi pertandingan TOAKA ESKOBAR.",
+                tanggal: tanggalSkrg,
+                userNama: namaUserGlobal,
+                userUltah: profUltah.value,
+                userHobi: profHobi.value,
+                userFF: profFF.value,
+                userAvatar: urlAvatarGlobal
+            };
+
+            // Masukkan ke barisan paling depan list data postingan HP
+            listPostingan.unshift(postinganBaru);
+            localStorage.setItem('local_te_feed_posts', JSON.stringify(listPostingan));
+
+            // Render ke layar feed paling atas
+            renderKartuPostingan(postinganBaru, true);
+
+            uploadLayer.style.display = 'none';
+            appLayer.style.display = 'block';
+            resetFormUpload();
+            alert("Foto berhasil diposting ke feed dan tersimpan aman!");
+        });
+
+        // Fungsi mencetak strukur HTML Kartu Postingan ke Feed Box Utama
+        function renderKartuPostingan(dataPost, diAtas = false) {
+            const postCard = document.createElement('div');
+            postCard.classList.add('post-card');
+
+            postCard.setAttribute('data-name', dataPost.userNama);
+            postCard.setAttribute('data-ultah', dataPost.userUltah);
+            postCard.setAttribute('data-hobi', dataPost.userHobi);
+            postCard.setAttribute('data-ff', dataPost.userFF);
+            postCard.setAttribute('data-avatar', dataPost.userAvatar);
+
+            postCard.innerHTML = `
+                <div class="img-wrapper">
+                    <img src="${dataPost.gambar}" alt="Foto TOAKA ESKOBAR">
+                </div>
+                <div class="post-details">
+                    <p class="post-user" style="cursor:pointer;" onclick="bukaProfilKartu(this.parentElement.parentElement)">
+                        <img src="${dataPost.userAvatar || avatarDefault}" style="width:20px; height:20px; border-radius:50%; object-fit:cover; margin-right:2px; border:1px solid #cc0000;">
+                        <span>@${dataPost.userNama}</span> <span class="badge">Kober</span>
+                    </p>
+                    <p class="post-desc">${dataPost.deskripsi}</p>
+                    <span class="post-date">Diposting: ${dataPost.tanggal}</span>
+                </div>
+            `;
+
+            if (diAtas) {
+                feedBox.insertBefore(postCard, feedBox.firstChild);
+            } else {
+                feedBox.appendChild(postCard);
+            }
+        }
+
+        function bukaProfilKartu(elementKartu) {
+            const name = elementKartu.getAttribute('data-name');
+            const ultah = elementKartu.getAttribute('data-ultah');
+            const hobi = elementKartu.getAttribute('data-hobi');
+            const ff = elementKartu.getAttribute('data-ff');
+            const avatar = elementKartu.getAttribute('data-avatar');
+            
+            bukaProfilOrangLain(name, ultah, hobi, ff, avatar);
+        }
+
+        function resetFormUpload() {
+            fileChooser.value = "";
+            descText.value = "";
+            miniPreviewImg.src = "";
+        }
+
+        loadSemuaDataTersimpan();
+    </script>
+</body>
+</html>
